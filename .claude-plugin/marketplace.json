@@ -1,0 +1,12 @@
+{
+  "name": "xo",
+  "owner": { "name": "Krish Bhimani" },
+  "metadata": { "description": "Claude Code plugins for XO." },
+  "plugins": [
+    {
+      "name": "xo",
+      "source": "./plugins/xo",
+      "description": "Manage your XO Launchpad apps and hand coding tasks to your Agents Hub."
+    }
+  ]
+}
