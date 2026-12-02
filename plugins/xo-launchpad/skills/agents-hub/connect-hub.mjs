@@ -1,14 +1,15 @@
 #!/usr/bin/env node
-// Connect Claude Code to the user's Agents Hub with the hub's own Connect page.
+// Connect Claude Code to the user's Agents Hub with the hub's device login. It works wherever this runs (a laptop,
+// a cloud workspace, SSH): the browser and this script never need to reach each other, only the hub.
 //
-//   node connect-hub.mjs <hub URL>
+//   node connect-hub.mjs start <hub URL>   starts a login: prints the link and the code to show the user
+//   node connect-hub.mjs wait              waits for the owner's approval, then saves the token
 //
-// It opens the hub's /connect page in the browser and waits on this machine (127.0.0.1) for the owner's approval.
-// Then it swaps the one-time code for a token, with PKCE: the token is never shown, logged or put in a URL. It is
-// saved to ~/.claude/xo-launchpad/hub-token, readable only by this user. The token sees only the tasks it starts,
-// and the owner can revoke it in the hub's Settings → Agent access ("Connected · 127.0.0.1:…").
+// The hub binds the login to this script with PKCE, so only it can collect the token. The token is never shown,
+// logged or put in a URL. Files, readable only by this user, in ~/.claude/xo-launchpad/:
+//   hub-url      the hub's address             hub-token    the hub token (sees only the tasks it starts)
+//   hub-pending  the login being approved (its device code and verifier), cleared when it ends
 import { createHash, randomBytes } from "node:crypto";
-import { spawn } from "node:child_process";
 import { chmodSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import http from "node:http";
 import https from "node:https";
@@ -16,10 +17,14 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
-const WAIT_MS = 5 * 60_000;
-export const TOKEN_FILE = join(homedir(), ".claude", "xo-launchpad", "hub-token");
+const DIR = () => join(homedir(), ".claude", "xo-launchpad");
+export const files = () => ({
+  url: join(DIR(), "hub-url"), token: join(DIR(), "hub-token"), pending: join(DIR(), "hub-pending"),
+});
+const WAIT_MS = 4 * 60_000; // one `wait` run; run it again to keep waiting
 
 const b64url = (buf) => Buffer.from(buf).toString("base64url");
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** The hub's origin: https, or http on this machine (for tests). */
 export function hubOrigin(raw) {
@@ -29,13 +34,22 @@ export function hubOrigin(raw) {
   return url.origin;
 }
 
-/** One JSON request, without an Origin header: the hub refuses cross-site requests that have one. */
-function request(method, url, { body, token } = {}) {
+function save(file, text) {
+  mkdirSync(DIR(), { recursive: true, mode: 0o700 });
+  const temp = `${file}.${process.pid}`;
+  writeFileSync(temp, text, { mode: 0o600 });
+  renameSync(temp, file);
+  try { chmodSync(file, 0o600); } catch {}
+}
+const read = (file) => { try { return readFileSync(file, "utf8").trim() || null; } catch { return null; } };
+
+/** One JSON POST, without an Origin header: the hub refuses cross-site requests that have one. */
+function post(url, body, token) {
   const lib = url.startsWith("https:") ? https : http;
-  const data = body === undefined ? undefined : JSON.stringify(body);
+  const data = body === undefined ? "" : JSON.stringify(body);
   return new Promise((resolve, reject) => {
     const req = lib.request(url, {
-      method,
+      method: url.endsWith("/api/tokens/self") ? "DELETE" : "POST",
       timeout: 30_000,
       headers: {
         ...(data && { "Content-Type": "application/json", "Content-Length": Buffer.byteLength(data) }),
@@ -53,98 +67,78 @@ function request(method, url, { body, token } = {}) {
     });
     req.on("timeout", () => req.destroy(new Error("the hub did not answer in time")));
     req.on("error", reject);
-    req.end(data);
+    req.end(data || undefined);
   });
 }
 
-function openBrowser(url) {
-  const [cmd, args] = process.platform === "win32" ? ["rundll32", ["url.dll,FileProtocolHandler", url]]
-    : process.platform === "darwin" ? ["open", [url]] : ["xdg-open", [url]];
-  try {
-    spawn(cmd, args, { stdio: "ignore", detached: true }).on("error", () => {}).unref();
-  } catch {}
-}
-
-const page = (title, text) => `<!doctype html><meta charset="utf-8"><title>${title}</title>` +
-  `<body style="font-family:system-ui;margin:4rem auto;max-width:32rem"><h1>${title}</h1><p>${text}</p>`;
-
-/** Wait for the hub to send the browser back with a code. */
-function waitForCode(server, state) {
-  return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error("no approval within 5 minutes")), WAIT_MS);
-    server.on("request", (req, res) => {
-      const url = new URL(req.url, "http://127.0.0.1");
-      if (url.pathname !== "/callback") return res.writeHead(404).end();
-      const done = (status, title, text, result) => {
-        res.writeHead(status, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
-        res.end(page(title, text));
-        clearTimeout(timer);
-        result();
-      };
-      if (url.searchParams.get("state") !== state) {
-        return res.writeHead(400, { "Content-Type": "text/plain" }).end("This doesn't match the connection Claude Code started.");
-      }
-      const code = url.searchParams.get("code");
-      if (!code) {
-        return done(200, "Not connected", "You can close this tab.", () => reject(new Error("the owner did not approve")));
-      }
-      done(200, "Connected", "Claude Code can now use your Agents Hub. You can close this tab.", () => resolve(code));
-    });
-  });
-}
-
-function saveToken(token) {
-  mkdirSync(join(TOKEN_FILE, ".."), { recursive: true, mode: 0o700 });
-  const temp = `${TOKEN_FILE}.${process.pid}`;
-  writeFileSync(temp, token, { mode: 0o600 });
-  renameSync(temp, TOKEN_FILE);
-  try { chmodSync(TOKEN_FILE, 0o600); } catch {}
-}
-
-function savedToken() {
-  try { return readFileSync(TOKEN_FILE, "utf8").trim() || null; } catch { return null; }
-}
-
-export async function connect(hubUrl, { open = openBrowser, log = console.log } = {}) {
+/** Start a login. Returns what to show the user; the secrets stay in the pending file. */
+export async function start(hubUrl) {
   const hub = hubOrigin(hubUrl);
   const verifier = b64url(randomBytes(32));
-  const state = b64url(randomBytes(16));
-  const server = http.createServer();
-  await new Promise((resolve, reject) => server.once("error", reject).listen(0, "127.0.0.1", resolve));
-  try {
-    const client = `http://127.0.0.1:${server.address().port}`;
-    const redirectUri = `${client}/callback`;
-    const consent = new URL("/connect", hub);
-    for (const [key, value] of Object.entries({
-      client, redirect_uri: redirectUri, state,
-      code_challenge: b64url(createHash("sha256").update(verifier).digest()), code_challenge_method: "S256",
-    })) consent.searchParams.set(key, value);
+  const answer = await post(`${hub}/api/connect/device`, {
+    codeChallenge: b64url(createHash("sha256").update(verifier).digest()), codeChallengeMethod: "S256",
+  });
+  const j = answer.json ?? {};
+  if (answer.status !== 200 || !j.deviceCode || !j.userCode || !j.verificationUri) {
+    throw new Error(j.error || `the hub answered ${answer.status}`);
+  }
+  save(files().pending, JSON.stringify({
+    hub, deviceCode: j.deviceCode, verifier, interval: Number(j.interval) || 5,
+    expiresAt: Date.now() + (Number(j.expiresIn) || 600) * 1000,
+  }));
+  return { link: j.verificationUri, code: j.userCode };
+}
 
-    const approved = waitForCode(server, state);
-    open(consent.href);
-    log(`Approve the connection in your browser. If it didn't open, open this address:\n${consent.href}`);
-    const code = await approved;
-
-    const answer = await request("POST", `${hub}/api/connect/token`, { body: { code, codeVerifier: verifier, redirectUri } });
+/**
+ * Wait for the owner's decision on the pending login, up to `waitMs`. Returns "connected", "waiting" (run again),
+ * or throws when the login can't succeed any more (denied, expired, ended).
+ */
+export async function wait({ waitMs = WAIT_MS, now = Date.now, pause = sleep } = {}) {
+  const pending = JSON.parse(read(files().pending) || "null");
+  if (!pending?.deviceCode) throw new Error("no login is waiting: start one");
+  const end = (reason) => { save(files().pending, "{}"); throw new Error(reason); };
+  const until = now() + waitMs;
+  let interval = pending.interval;
+  for (;;) {
+    if (now() >= pending.expiresAt) end("the login expired: start a new one");
+    const answer = await post(`${pending.hub}/api/connect/device/token`, {
+      deviceCode: pending.deviceCode, codeVerifier: pending.verifier,
+    });
     const token = answer.json?.token;
-    if (answer.status !== 200 || typeof token !== "string" || !token.startsWith("hub_")) {
-      throw new Error(answer.json?.error || `the hub answered ${answer.status}`);
+    if (answer.status === 200 && typeof token === "string" && token.startsWith("hub_")) {
+      // Revoke the token this replaces, so tokens don't pile up. A hub that no longer knows it answers 401.
+      const old = read(files().token);
+      const oldHub = read(files().url);
+      save(files().token, token);
+      save(files().url, pending.hub);
+      save(files().pending, "{}");
+      if (old && old !== token && oldHub) await post(`${oldHub}/api/tokens/self`, undefined, old).catch(() => {});
+      return "connected";
     }
-
-    // Revoke the token this replaces, so tokens don't pile up in the hub. A hub that no longer knows it says 401.
-    const old = savedToken();
-    saveToken(token);
-    if (old && old !== token) await request("DELETE", `${hub}/api/tokens/self`, { token: old }).catch(() => {});
-    log(`Connected to ${new URL(hub).host}. The token is saved in ${TOKEN_FILE}.`);
-  } finally {
-    server.close();
+    const code = answer.json?.code;
+    if (code === "slow_down") interval = Number(answer.json?.interval) || interval + 5;
+    else if (code === "access_denied") end("the owner denied the login");
+    else if (code !== "authorization_pending") end(answer.json?.error || `the hub answered ${answer.status}`);
+    if (now() + interval * 1000 > until) return "waiting";
+    await pause(interval * 1000);
   }
 }
 
 // Only when run, not when a test imports it.
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  connect(process.argv[2]).then(() => process.exit(0), (error) => {
+  const [command, hub] = process.argv.slice(2);
+  const run = command === "start"
+    ? start(hub).then(({ link, code }) => {
+      console.log(`Open ${link} and approve the code ${code}. Then run: node "${process.argv[1]}" wait`);
+    })
+    : command === "wait"
+      ? wait().then((result) => {
+        console.log(result === "connected" ? "Connected." : "Still waiting for approval: run wait again.");
+        if (result !== "connected") process.exitCode = 2;
+      })
+      : Promise.reject(new Error("use: start <hub URL> | wait"));
+  run.catch((error) => {
     console.error(`Not connected: ${error.message}`);
-    process.exit(1);
+    process.exitCode = 1;
   });
 }
