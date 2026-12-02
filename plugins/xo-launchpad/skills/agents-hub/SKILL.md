@@ -13,13 +13,20 @@ user's hub, with its own sandbox.
 Call the launchpad tool `list_apps` and use the `public_url` of the app whose `template` is `agents-hub`. Each user
 has at most one. If there is none, ask the user to create an Agents Hub on Launchpad.
 
-## 2. Check the token
+## 2. Connect
 
-Every call sends `Authorization: Bearer $HUB_TOKEN`, read from the environment. Keep the token in that variable:
-pass it only to the hub's API. If it is empty, ask the user to create a token in the hub's Settings → Agent
-access, add it to `~/.claude/settings.json` as `{"env": {"HUB_TOKEN": "…"}}`, and restart Claude Code.
+The hub token lives in `~/.claude/xo-launchpad/hub-token`. Every block below reads it into `HUB_TOKEN`, so its value
+stays out of the conversation; pass it only to the hub's API.
 
-Done when `HUB` holds the hub's address (no trailing `/`) and `HUB_TOKEN` is set.
+If that file is missing, or the hub answers 401, connect. Tell the user a browser page will ask them to approve,
+then run, with the hub's address:
+```bash
+node "<this skill's folder>/connect-hub.mjs" https://your-hub.example
+```
+It waits up to 5 minutes for the approval and saves the token. If `node` is missing, ask the user to install
+Node.js.
+
+Done when `HUB` holds the hub's address (no trailing `/`) and the token file exists.
 
 ## 3. Call the hub
 
@@ -29,24 +36,25 @@ Run each block as **one** Bash command, with `HUB` set to the hub's address. Eve
 Start a task. The block makes one Idempotency-Key, and curl retries with that same key, so a retry can't start
 the task twice:
 ```bash
-HUB=https://your-hub.example KEY=$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')
+HUB=https://your-hub.example HUB_TOKEN=$(cat ~/.claude/xo-launchpad/hub-token) KEY=$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')
 curl -sS --max-time 30 --retry 3 --retry-all-errors -w '\nHTTP %{http_code}\n' -X POST "$HUB/api/tasks" \
   -H "Authorization: Bearer $HUB_TOKEN" -H "Content-Type: application/json" -H "Idempotency-Key: $KEY" \
   -d '{"title": "Fix issue 12", "text": "Fix issue 12 in owner/repo and open a pull request.", "repo": "owner/repo"}'
 ```
-List tasks, newest first; find a task by its title (`?status=running|done|stopped|failed|ending` filters):
+List the tasks started from Claude Code (not ones started in the hub's own page), newest first; find a task by its
+title (`?status=running|done|stopped|failed|ending` filters):
 ```bash
-HUB=https://your-hub.example
+HUB=https://your-hub.example HUB_TOKEN=$(cat ~/.claude/xo-launchpad/hub-token)
 curl -sS --max-time 30 --retry 3 -w '\nHTTP %{http_code}\n' "$HUB/api/tasks" -H "Authorization: Bearer $HUB_TOKEN"
 ```
 Read one task, as `{task: {id, title, status, ...}, result: {summary, links, error}}`:
 ```bash
-HUB=https://your-hub.example
+HUB=https://your-hub.example HUB_TOKEN=$(cat ~/.claude/xo-launchpad/hub-token)
 curl -sS --max-time 30 --retry 3 -w '\nHTTP %{http_code}\n' "$HUB/api/tasks/ID" -H "Authorization: Bearer $HUB_TOKEN"
 ```
 Follow up once the task is no longer `running` (one block, like a start):
 ```bash
-HUB=https://your-hub.example KEY=$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')
+HUB=https://your-hub.example HUB_TOKEN=$(cat ~/.claude/xo-launchpad/hub-token) KEY=$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')
 curl -sS --max-time 30 --retry 3 --retry-all-errors -w '\nHTTP %{http_code}\n' -X POST "$HUB/api/tasks/ID/messages" \
   -H "Authorization: Bearer $HUB_TOKEN" -H "Content-Type: application/json" -H "Idempotency-Key: $KEY" \
   -d '{"text": "Also add a test."}'
@@ -54,7 +62,7 @@ curl -sS --max-time 30 --retry 3 --retry-all-errors -w '\nHTTP %{http_code}\n' -
 Stop the running turn (safe to repeat), read its steps (then `?after=<next>`), or tear down a finished task, which
 deletes its sandbox and history:
 ```bash
-HUB=https://your-hub.example
+HUB=https://your-hub.example HUB_TOKEN=$(cat ~/.claude/xo-launchpad/hub-token)
 curl -sS --max-time 30 -w '\nHTTP %{http_code}\n' -X POST "$HUB/api/tasks/ID/stop" -H "Authorization: Bearer $HUB_TOKEN"
 curl -sS --max-time 30 --retry 3 -w '\nHTTP %{http_code}\n' "$HUB/api/tasks/ID/events?after=0" -H "Authorization: Bearer $HUB_TOKEN"
 curl -sS --max-time 60 -w '\nHTTP %{http_code}\n' -X DELETE "$HUB/api/tasks/ID" -H "Authorization: Bearer $HUB_TOKEN"

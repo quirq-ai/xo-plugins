@@ -16,9 +16,10 @@ claude plugin install xo-launchpad@xo
 
 Then start Claude Code, run `/mcp`, choose `launchpad` and sign in.
 
-For the Agents Hub skill, create a token in your hub's Settings → Agent access, add it to
-`~/.claude/settings.json` as `{"env": {"HUB_TOKEN": "…"}}`, and restart Claude Code. The skill finds your hub's
-address through the Launchpad MCP. On Windows, it needs Git Bash.
+For the Agents Hub skill, just ask Claude to run something on your hub. It finds your hub through the Launchpad
+MCP. The first time, a browser page asks you to sign in to your hub and approve. The token is saved in
+`~/.claude/xo-launchpad/hub-token` and sees only the tasks it starts. Revoke it in the hub's Settings → Agent access.
+The skill needs Node.js, and Git Bash on Windows.
 
 ## Status
 
