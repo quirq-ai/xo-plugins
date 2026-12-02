@@ -1,5 +1,5 @@
 {
-  "name": "xo",
+  "name": "xo-launchpad",
   "description": "Manage your XO Launchpad apps (sign in with your XO account) and hand coding tasks to your Agents Hub.",
   "version": "0.1.0",
   "author": { "name": "Krish Bhimani" }

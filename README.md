@@ -1,6 +1,6 @@
 # XO plugin for Claude Code
 
-One plugin, `xo`:
+One plugin, `xo-launchpad`:
 
 - **Launchpad MCP server:** manage your Launchpad apps. You sign in with your XO account when you first use it.
 - **`launchpad` skill:** general rules for changing apps (look up, ask, confirm, check). Nothing is specific to a
@@ -10,8 +10,8 @@ One plugin, `xo`:
 ## Install
 
 ```
-claude plugin marketplace add KrishBhimani/xo-claude-plugin
-claude plugin install xo@xo
+claude plugin marketplace add KrishBhimani/xo-launchpad
+claude plugin install xo-launchpad@xo
 ```
 
 Then start Claude Code, run `/mcp`, choose `launchpad` and sign in.
