@@ -52,6 +52,8 @@ function post(url, body, token) {
       method: url.endsWith("/api/tokens/self") ? "DELETE" : "POST",
       timeout: 30_000,
       headers: {
+        // The hub shows this to the owner on its approval page, marked as unverified.
+        "User-Agent": "xo-launchpad Claude Code plugin",
         ...(data && { "Content-Type": "application/json", "Content-Length": Buffer.byteLength(data) }),
         ...(token && { Authorization: `Bearer ${token}` }),
       },
