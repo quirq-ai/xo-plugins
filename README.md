@@ -11,7 +11,7 @@ The XO Launchpad plugin for Claude Code, connected to the **dev** Launchpad (`ht
 ## Install
 
 ```
-claude plugin marketplace add KrishBhimani/xo-launchpad
+claude plugin marketplace add quirq-ai/xo-plugins
 claude plugin install xo-launchpad-dev@xo
 ```
 
