@@ -17,9 +17,6 @@ claude plugin install xo-launchpad-dev@xo
 
 Start Claude Code, run `/mcp`, choose `launchpad` and sign in with your XO account.
 
-Installed it before as `xo-launchpad@xo`? Remove that first, then install as above and connect your hub again:
-`claude plugin uninstall xo-launchpad@xo`, then `claude plugin marketplace update xo`.
-
 ## Agents Hub
 
 Ask Claude to run something on your hub. It finds your hub through the Launchpad MCP, or asks for its address.
