@@ -10,8 +10,9 @@ A Claude Code marketplace, `xo`, with XO's plugins:
 ## Install
 
 ```
+# Dev Launchpad
 claude plugin marketplace add quirq-ai/xo-plugins
-claude plugin install <plugin>@xo
+claude plugin install xo-launchpad-dev@xo
 ```
 
 ## Launchpad plugins
