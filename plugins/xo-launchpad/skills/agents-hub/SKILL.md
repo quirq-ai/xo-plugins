@@ -8,35 +8,34 @@ description: Agents Hub hand-off. Run coding tasks in the background on the user
 Hand a task off, tell the user it started, and come back for the result later. Every task is a chat on the
 user's hub, with its own sandbox.
 
-## 1. Find the hub
+## 1. Connect
 
-Call the launchpad tool `list_apps` and use the `public_url` of the app whose `template` is `agents-hub`. Each user
-has at most one. If there is none, ask the user to create an Agents Hub on Launchpad.
+A connected hub's address is in `~/.claude/xo-launchpad/hub-url` and its token in `hub-token` beside it. Every block
+below reads both, so the token's value stays out of the conversation; pass it only to the hub's API. If both files
+exist, skip to step 2.
 
-## 2. Connect
+Otherwise, or when the hub answers 401, connect. `connect-hub.mjs` is in this skill's folder; it needs Node.js.
+1. Find the hub: the address the user gave; else the launchpad tool `list_apps`, the `public_url` of the app whose
+   `template` is `agents-hub`; else ask the user for their hub's address.
+2. Start a login: `node "<this skill's folder>/connect-hub.mjs" start <hub address>`. It prints a link and a code.
+3. **Reply** to the user with the link and the code, and **end your turn**. Ask them to open the link, sign in to the
+   hub, check that the page shows the same code, approve, then tell you.
+4. When the user says they approved, run `node "<this skill's folder>/connect-hub.mjs" wait`. It waits up to 4
+   minutes; when it says it is still waiting, run it again.
 
-The hub token lives in `~/.claude/xo-launchpad/hub-token`. Every block below reads it into `HUB_TOKEN`, so its value
-stays out of the conversation; pass it only to the hub's API.
+Done when `wait` prints `Connected.` If it says the login was denied or expired, tell the user, and start again
+only if they ask.
 
-If that file is missing, or the hub answers 401, connect. Tell the user a browser page will ask them to approve,
-then run, with the hub's address:
-```bash
-node "<this skill's folder>/connect-hub.mjs" https://your-hub.example
-```
-It waits up to 5 minutes for the approval and saves the token. If `node` is missing, ask the user to install
-Node.js.
+## 2. Call the hub
 
-Done when `HUB` holds the hub's address (no trailing `/`) and the token file exists.
 
-## 3. Call the hub
-
-Run each block as **one** Bash command, with `HUB` set to the hub's address. Every call prints the answer, then
+Run each block as **one** Bash command, as written: it reads `HUB` and `HUB_TOKEN` from the files. Every call prints the answer, then
 `HTTP <status>`. `ID` is a task's `id`.
 
 Start a task. The block makes one Idempotency-Key, and curl retries with that same key, so a retry can't start
 the task twice:
 ```bash
-HUB=https://your-hub.example HUB_TOKEN=$(cat ~/.claude/xo-launchpad/hub-token) KEY=$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')
+HUB=$(cat ~/.claude/xo-launchpad/hub-url) HUB_TOKEN=$(cat ~/.claude/xo-launchpad/hub-token) KEY=$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')
 curl -sS --max-time 30 --retry 3 --retry-all-errors -w '\nHTTP %{http_code}\n' -X POST "$HUB/api/tasks" \
   -H "Authorization: Bearer $HUB_TOKEN" -H "Content-Type: application/json" -H "Idempotency-Key: $KEY" \
   -d '{"title": "Fix issue 12", "text": "Fix issue 12 in owner/repo and open a pull request.", "repo": "owner/repo"}'
@@ -44,17 +43,17 @@ curl -sS --max-time 30 --retry 3 --retry-all-errors -w '\nHTTP %{http_code}\n' -
 List the tasks started from Claude Code (not ones started in the hub's own page), newest first; find a task by its
 title (`?status=running|done|stopped|failed|ending` filters):
 ```bash
-HUB=https://your-hub.example HUB_TOKEN=$(cat ~/.claude/xo-launchpad/hub-token)
+HUB=$(cat ~/.claude/xo-launchpad/hub-url) HUB_TOKEN=$(cat ~/.claude/xo-launchpad/hub-token)
 curl -sS --max-time 30 --retry 3 -w '\nHTTP %{http_code}\n' "$HUB/api/tasks" -H "Authorization: Bearer $HUB_TOKEN"
 ```
 Read one task, as `{task: {id, title, status, ...}, result: {summary, links, error}}`:
 ```bash
-HUB=https://your-hub.example HUB_TOKEN=$(cat ~/.claude/xo-launchpad/hub-token)
+HUB=$(cat ~/.claude/xo-launchpad/hub-url) HUB_TOKEN=$(cat ~/.claude/xo-launchpad/hub-token)
 curl -sS --max-time 30 --retry 3 -w '\nHTTP %{http_code}\n' "$HUB/api/tasks/ID" -H "Authorization: Bearer $HUB_TOKEN"
 ```
 Follow up once the task is no longer `running` (one block, like a start):
 ```bash
-HUB=https://your-hub.example HUB_TOKEN=$(cat ~/.claude/xo-launchpad/hub-token) KEY=$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')
+HUB=$(cat ~/.claude/xo-launchpad/hub-url) HUB_TOKEN=$(cat ~/.claude/xo-launchpad/hub-token) KEY=$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')
 curl -sS --max-time 30 --retry 3 --retry-all-errors -w '\nHTTP %{http_code}\n' -X POST "$HUB/api/tasks/ID/messages" \
   -H "Authorization: Bearer $HUB_TOKEN" -H "Content-Type: application/json" -H "Idempotency-Key: $KEY" \
   -d '{"text": "Also add a test."}'
@@ -62,7 +61,7 @@ curl -sS --max-time 30 --retry 3 --retry-all-errors -w '\nHTTP %{http_code}\n' -
 Stop the running turn (safe to repeat), read its steps (then `?after=<next>`), or tear down a finished task, which
 deletes its sandbox and history:
 ```bash
-HUB=https://your-hub.example HUB_TOKEN=$(cat ~/.claude/xo-launchpad/hub-token)
+HUB=$(cat ~/.claude/xo-launchpad/hub-url) HUB_TOKEN=$(cat ~/.claude/xo-launchpad/hub-token)
 curl -sS --max-time 30 -w '\nHTTP %{http_code}\n' -X POST "$HUB/api/tasks/ID/stop" -H "Authorization: Bearer $HUB_TOKEN"
 curl -sS --max-time 30 --retry 3 -w '\nHTTP %{http_code}\n' "$HUB/api/tasks/ID/events?after=0" -H "Authorization: Bearer $HUB_TOKEN"
 curl -sS --max-time 60 -w '\nHTTP %{http_code}\n' -X DELETE "$HUB/api/tasks/ID" -H "Authorization: Bearer $HUB_TOKEN"
