@@ -1,6 +1,7 @@
-# XO Launchpad plugin for Claude Code
+# Dev Launchpad plugin for Claude Code
 
-One plugin, `xo-launchpad`:
+The XO Launchpad plugin for Claude Code, connected to the **dev** Launchpad (`https://dev.xo.builders`). One plugin,
+`xo-launchpad`:
 
 - **Launchpad MCP server:** manage your Launchpad apps. You sign in with your XO account the first time.
 - **`launchpad` skill:** general rules for changing apps: look up, ask, confirm, check. Nothing is specific to a
@@ -27,7 +28,8 @@ workspace or over SSH.
 - Claude saves the hub's address and a token in `~/.claude/xo-launchpad/`, readable only by you.
 - The token sees only the tasks it starts. Revoke it in the hub's Settings → Agent access.
 - The skill needs Node.js, and Git Bash on Windows.
-- It needs a hub with device login (quirq-ai/xo-agents `device-connect`).
+- It needs an Agents Hub with device login. An older hub answers "Sign in first." when the plugin connects: redeploy
+  the hub with the current Agents Hub image.
 
 ## Development
 
