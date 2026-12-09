@@ -1,6 +1,6 @@
 {
   "name": "xo",
-  "owner": { "name": "Krish Bhimani" },
+  "owner": { "name": "XO" },
   "metadata": { "description": "Claude Code plugins for XO." },
   "plugins": [
     {
