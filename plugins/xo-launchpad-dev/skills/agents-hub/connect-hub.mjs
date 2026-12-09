@@ -6,7 +6,8 @@
 //   node connect-hub.mjs wait              waits for the owner's approval, then saves the token
 //
 // The hub binds the login to this script with PKCE, so only it can collect the token. The token is never shown,
-// logged or put in a URL. Files, readable only by this user, in ~/.claude/xo-launchpad/:
+// logged or put in a URL. Files, readable only by this user, in ~/.claude/<this plugin's name>/ (so a dev and a
+// prod plugin never share a hub's token):
 //   hub-url      the hub's address             hub-token    the hub token (sees only the tasks it starts)
 //   hub-pending  the login being approved (its device code and verifier), cleared when it ends
 import { createHash, randomBytes } from "node:crypto";
@@ -14,10 +15,13 @@ import { chmodSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "n
 import http from "node:http";
 import https from "node:https";
 import { homedir } from "node:os";
-import { join } from "node:path";
-import { pathToFileURL } from "node:url";
+import { dirname, join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
-const DIR = () => join(homedir(), ".claude", "xo-launchpad");
+// The plugin's name, from its manifest two folders up (skills/agents-hub/ → the plugin's root).
+const PLUGIN = JSON.parse(readFileSync(
+  join(dirname(fileURLToPath(import.meta.url)), "..", "..", ".claude-plugin", "plugin.json"), "utf8")).name;
+const DIR = () => join(homedir(), ".claude", PLUGIN);
 export const files = () => ({
   url: join(DIR(), "hub-url"), token: join(DIR(), "hub-token"), pending: join(DIR(), "hub-pending"),
 });
@@ -53,7 +57,7 @@ function post(url, body, token) {
       timeout: 30_000,
       headers: {
         // The hub shows this to the owner on its approval page, marked as unverified.
-        "User-Agent": "xo-launchpad Claude Code plugin",
+        "User-Agent": `${PLUGIN} Claude Code plugin`,
         ...(data && { "Content-Type": "application/json", "Content-Length": Buffer.byteLength(data) }),
         ...(token && { Authorization: `Bearer ${token}` }),
       },
