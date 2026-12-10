@@ -1,6 +1,6 @@
 {
   "name": "xo-dev",
   "description": "XO on the dev environment: manage your Launchpad apps (sign in with your XO account) and hand coding tasks to your Agents Hub.",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "author": { "name": "XO" }
 }

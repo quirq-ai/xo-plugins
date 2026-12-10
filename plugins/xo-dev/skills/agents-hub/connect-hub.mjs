@@ -11,16 +11,21 @@
 //   hub-url      the hub's address             hub-token    the hub token (sees only the tasks it starts)
 //   hub-pending  the login being approved (its device code and verifier), cleared when it ends
 import { createHash, randomBytes } from "node:crypto";
-import { chmodSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import http from "node:http";
 import https from "node:https";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-// The plugin's name, from its manifest two folders up (skills/agents-hub/ → the plugin's root).
-const PLUGIN = JSON.parse(readFileSync(
-  join(dirname(fileURLToPath(import.meta.url)), "..", "..", ".claude-plugin", "plugin.json"), "utf8")).name;
+// The plugin's name, from its manifest two folders up (skills/agents-hub/ → the plugin's root). Every agent's
+// manifest has the same name: Claude's, Codex's (plugin.json) or Antigravity's, whichever this install kept.
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
+const MANIFEST = [".claude-plugin/plugin.json", "plugin.json", ".antigravity-plugin/plugin.json"]
+  .map((path) => join(ROOT, path))
+  .find((path) => existsSync(path));
+if (!MANIFEST) throw new Error(`no plugin manifest in ${ROOT}`);
+const PLUGIN = JSON.parse(readFileSync(MANIFEST, "utf8")).name;
 // xo → xo-agents-hub, xo-dev → xo-agents-hub-dev: each plugin's copy of this script finds its own folder.
 const DIR = () => join(homedir(), ".claude", PLUGIN.replace(/^xo/, "xo-agents-hub"));
 export const files = () => ({
