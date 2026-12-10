@@ -4,6 +4,11 @@
   "metadata": { "description": "Claude Code plugins for XO." },
   "plugins": [
     {
+      "name": "xo",
+      "source": "./plugins/xo",
+      "description": "XO: manage your Launchpad apps and hand coding tasks to your Agents Hub."
+    },
+    {
       "name": "xo-dev",
       "source": "./plugins/xo-dev",
       "description": "XO on the dev environment: manage your Launchpad apps and hand coding tasks to your Agents Hub."
