@@ -1,6 +1,6 @@
 {
   "mcpServers": {
-    "launchpad": {
+    "xo": {
       "type": "http",
       "url": "https://dev.xo.builders/mcp"
     }
