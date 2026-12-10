@@ -4,14 +4,18 @@ A Claude Code marketplace, `xo`, with XO's plugins:
 
 | Plugin | What it's for | Install |
 |---|---|---|
+| `xo` | XO (`https://app.xo.builders`) | `claude plugin install xo@xo` |
 | `xo-dev` | XO on the dev environment (`https://dev.xo.builders`) | `claude plugin install xo-dev@xo` |
-| `xo` | XO in production. Coming later. | — |
 
 ## Install
 
 ```
-# XO on dev
 claude plugin marketplace add quirq-ai/xo-plugins
+
+# XO
+claude plugin install xo@xo
+
+# XO on dev
 claude plugin install xo-dev@xo
 ```
 

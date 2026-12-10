@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "xo": {
+      "type": "http",
+      "url": "https://app.xo.builders/mcp"
+    }
+  }
+}
