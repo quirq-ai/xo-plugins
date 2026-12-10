@@ -6,8 +6,8 @@
 //   node connect-hub.mjs wait              waits for the owner's approval, then saves the token
 //
 // The hub binds the login to this script with PKCE, so only it can collect the token. The token is never shown,
-// logged or put in a URL. Files, readable only by this user, in ~/.claude/<this plugin's name>/ (so a dev and a
-// prod plugin never share a hub's token):
+// logged or put in a URL. Files, readable only by this user, in ~/.claude/xo-agents-hub/ for the `xo` plugin and
+// ~/.claude/xo-agents-hub-dev/ for `xo-dev` (so a dev and a prod plugin never share a hub's token):
 //   hub-url      the hub's address             hub-token    the hub token (sees only the tasks it starts)
 //   hub-pending  the login being approved (its device code and verifier), cleared when it ends
 import { createHash, randomBytes } from "node:crypto";
@@ -21,7 +21,8 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 // The plugin's name, from its manifest two folders up (skills/agents-hub/ → the plugin's root).
 const PLUGIN = JSON.parse(readFileSync(
   join(dirname(fileURLToPath(import.meta.url)), "..", "..", ".claude-plugin", "plugin.json"), "utf8")).name;
-const DIR = () => join(homedir(), ".claude", PLUGIN);
+// xo → xo-agents-hub, xo-dev → xo-agents-hub-dev: each plugin's copy of this script finds its own folder.
+const DIR = () => join(homedir(), ".claude", PLUGIN.replace(/^xo/, "xo-agents-hub"));
 export const files = () => ({
   url: join(DIR(), "hub-url"), token: join(DIR(), "hub-token"), pending: join(DIR(), "hub-pending"),
 });

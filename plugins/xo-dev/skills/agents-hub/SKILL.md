@@ -10,7 +10,7 @@ user's hub, with its own sandbox.
 
 ## 1. Connect
 
-A connected hub's address is in `~/.claude/xo-launchpad-dev/hub-url` and its token in `hub-token` beside it. Every block
+A connected hub's address is in `~/.claude/xo-agents-hub-dev/hub-url` and its token in `hub-token` beside it. Every block
 below reads both, so the token's value stays out of the conversation; pass it only to the hub's API. If both files
 exist, skip to step 2.
 
@@ -35,7 +35,7 @@ Run each block as **one** Bash command, as written: it reads `HUB` and `HUB_TOKE
 Start a task. The block makes one Idempotency-Key, and curl retries with that same key, so a retry can't start
 the task twice:
 ```bash
-HUB=$(cat ~/.claude/xo-launchpad-dev/hub-url) HUB_TOKEN=$(cat ~/.claude/xo-launchpad-dev/hub-token) KEY=$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')
+HUB=$(cat ~/.claude/xo-agents-hub-dev/hub-url) HUB_TOKEN=$(cat ~/.claude/xo-agents-hub-dev/hub-token) KEY=$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')
 curl -sS --max-time 30 --retry 3 --retry-all-errors -w '\nHTTP %{http_code}\n' -X POST "$HUB/api/tasks" \
   -H "Authorization: Bearer $HUB_TOKEN" -H "Content-Type: application/json" -H "Idempotency-Key: $KEY" \
   -d '{"title": "Fix issue 12", "text": "Fix issue 12 in owner/repo and open a pull request.", "repo": "owner/repo"}'
@@ -43,17 +43,17 @@ curl -sS --max-time 30 --retry 3 --retry-all-errors -w '\nHTTP %{http_code}\n' -
 List the tasks started from Claude Code (not ones started in the hub's own page), newest first; find a task by its
 title (`?status=running|done|stopped|failed|ending` filters):
 ```bash
-HUB=$(cat ~/.claude/xo-launchpad-dev/hub-url) HUB_TOKEN=$(cat ~/.claude/xo-launchpad-dev/hub-token)
+HUB=$(cat ~/.claude/xo-agents-hub-dev/hub-url) HUB_TOKEN=$(cat ~/.claude/xo-agents-hub-dev/hub-token)
 curl -sS --max-time 30 --retry 3 -w '\nHTTP %{http_code}\n' "$HUB/api/tasks" -H "Authorization: Bearer $HUB_TOKEN"
 ```
 Read one task, as `{task: {id, title, status, ...}, result: {summary, links, error}}`:
 ```bash
-HUB=$(cat ~/.claude/xo-launchpad-dev/hub-url) HUB_TOKEN=$(cat ~/.claude/xo-launchpad-dev/hub-token)
+HUB=$(cat ~/.claude/xo-agents-hub-dev/hub-url) HUB_TOKEN=$(cat ~/.claude/xo-agents-hub-dev/hub-token)
 curl -sS --max-time 30 --retry 3 -w '\nHTTP %{http_code}\n' "$HUB/api/tasks/ID" -H "Authorization: Bearer $HUB_TOKEN"
 ```
 Follow up once the task is no longer `running` (one block, like a start):
 ```bash
-HUB=$(cat ~/.claude/xo-launchpad-dev/hub-url) HUB_TOKEN=$(cat ~/.claude/xo-launchpad-dev/hub-token) KEY=$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')
+HUB=$(cat ~/.claude/xo-agents-hub-dev/hub-url) HUB_TOKEN=$(cat ~/.claude/xo-agents-hub-dev/hub-token) KEY=$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')
 curl -sS --max-time 30 --retry 3 --retry-all-errors -w '\nHTTP %{http_code}\n' -X POST "$HUB/api/tasks/ID/messages" \
   -H "Authorization: Bearer $HUB_TOKEN" -H "Content-Type: application/json" -H "Idempotency-Key: $KEY" \
   -d '{"text": "Also add a test."}'
@@ -61,7 +61,7 @@ curl -sS --max-time 30 --retry 3 --retry-all-errors -w '\nHTTP %{http_code}\n' -
 Stop the running turn (safe to repeat), read its steps (then `?after=<next>`), or tear down a finished task, which
 deletes its sandbox and history:
 ```bash
-HUB=$(cat ~/.claude/xo-launchpad-dev/hub-url) HUB_TOKEN=$(cat ~/.claude/xo-launchpad-dev/hub-token)
+HUB=$(cat ~/.claude/xo-agents-hub-dev/hub-url) HUB_TOKEN=$(cat ~/.claude/xo-agents-hub-dev/hub-token)
 curl -sS --max-time 30 -w '\nHTTP %{http_code}\n' -X POST "$HUB/api/tasks/ID/stop" -H "Authorization: Bearer $HUB_TOKEN"
 curl -sS --max-time 30 --retry 3 -w '\nHTTP %{http_code}\n' "$HUB/api/tasks/ID/events?after=0" -H "Authorization: Bearer $HUB_TOKEN"
 curl -sS --max-time 60 -w '\nHTTP %{http_code}\n' -X DELETE "$HUB/api/tasks/ID" -H "Authorization: Bearer $HUB_TOKEN"
