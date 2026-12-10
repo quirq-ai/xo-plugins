@@ -19,6 +19,8 @@ claude plugin install xo@xo
 claude plugin install xo-dev@xo
 ```
 
+Already added the marketplace? Run `claude plugin marketplace update xo` first, so it lists the newest plugins.
+
 ### Switching from `xo-launchpad-dev`
 
 `xo-launchpad-dev` is now `xo-dev`. Replace it, then sign in again (`/mcp`, choose `xo`) and connect your Agents Hub
