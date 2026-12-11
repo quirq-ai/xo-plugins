@@ -1,0 +1,21 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "xo": {
+      "type": "streamable-http",
+      "url": "https://app.xo.builders/mcp",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth",
+            "authorizationUrl": "https://clerk.xo.builders/oauth/authorize",
+            "tokenUrl": "https://clerk.xo.builders/oauth/token",
+            "resource": "https://app.xo.builders/mcp",
+            "baseScopes": ["profile"],
+            "client": { "mode": "cimd" }
+          }
+        }
+      }
+    }
+  }
+}
