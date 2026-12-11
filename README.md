@@ -35,8 +35,12 @@ claude plugin install xo-dev@xo
 ## Codex
 
 The same marketplace, `xo`, serves Codex from `.agents/plugins/marketplace.json`. It has one plugin, `xo`, from
-`plugins/xo-openai/`: the XO MCP server and the `launchpad` skill, without `agents-hub` (its wording and paths are
-Claude Code's).
+`plugins/xo-openai/`: the XO MCP server and the `launchpad` and `agents-hub` skills.
+
+Its `agents-hub` skill does the same as Claude's, written for any agent: every hub call goes through
+`skills/agents-hub/hub.mjs` (Node.js), so it works in PowerShell as well as bash, and it keeps the hub's address and
+token in `~/.xo/agents-hub/`. Claude's skill keeps its own in `~/.claude/xo-agents-hub/`, so each agent connects to
+the hub once.
 
 ```
 codex plugin marketplace add quirq-ai/xo-plugins

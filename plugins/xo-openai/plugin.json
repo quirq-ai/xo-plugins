@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "xo",
-  "version": "0.1.1",
-  "description": "XO: manage your Launchpad apps. Sign in with your XO account.",
+  "version": "0.2.0",
+  "description": "XO: manage your Launchpad apps (sign in with your XO account) and hand coding tasks to your Agents Hub.",
   "author": { "name": "XO" },
   "repository": "https://github.com/quirq-ai/xo-plugins",
   "extensions": {
@@ -10,7 +10,7 @@
       "interface": {
         "displayName": "XO",
         "shortDescription": "Manage your Launchpad apps",
-        "longDescription": "Create, deploy and look after your XO Launchpad apps from chat. Start apps from templates, check their status and logs, restart, stop or roll them back, and set ports, health checks and domains. Sign in with your XO account; every change is confirmed with you first.",
+        "longDescription": "Create, deploy and look after your XO Launchpad apps from chat. Start apps from templates, check their status and logs, restart, stop or roll them back, and set ports, health checks and domains. Hand coding tasks to your own Agents Hub to run in the background, and check on them later. Sign in with your XO account; every change is confirmed with you first.",
         "developerName": "XO",
         "category": "Coding"
       }
