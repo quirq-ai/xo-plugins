@@ -1,25 +1,12 @@
 ---
 name: launchpad
-description: Launchpad rules for working with the user's apps through the launchpad tools, whether reading, creating, changing or fixing them. Use when the user asks about their XO or Launchpad apps or deployments, and before calling any launchpad tool.
+description: Launchpad rules for working with the user's apps through the launchpad tools, whether reading, creating, changing or fixing them. Use before calling any launchpad tool.
 ---
 
 # Launchpad
 
 The launchpad tools act on the user's real apps. Each tool's description covers how it works; these rules cover
 how to work with the user.
-
-## The tools come from the `xo` MCP server
-
-The launchpad tools (`list_apps`, `get_app_status`, `get_app_logs`, `list_templates` and the others) come from
-the plugin's MCP server, `xo`, which the user signs in to with their XO account. If those tools aren't
-available, the user isn't signed in, or the server is off:
-
-- **Stop and ask the user to sign in** to the `xo` MCP server with their XO account, from their agent's MCP
-  settings, then to ask again.
-- **Don't work around it.** Don't use other connectors or tools with a similar name, the XO website through a browser
-  or computer use, a command-line tool, or files on this computer. They may reach another system or another account.
-
-## Rules
 
 - **Look up, then act.** Get app ids, names, templates and settings from the read tools. Use only values the user
   gave or the tools returned.
