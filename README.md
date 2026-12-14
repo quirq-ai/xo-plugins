@@ -29,10 +29,7 @@ the hub once.
 ```
 codex plugin marketplace add quirq-ai/xo-plugins
 codex plugin add xo@xo
-
-# Sign in to the XO MCP server. Codex can't sign in to it on its own: if you skip this,
-# or your login expires, its XO tools are missing until you run it again.
-codex mcp login xo
+codex mcp login xo   # Codex won't sign in on its own
 ```
 
 In the Codex app, Authenticate next to `xo` in the MCP settings does the same.
