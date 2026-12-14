@@ -86,10 +86,15 @@ workspace or over SSH.
 
 ## Development
 
-- One folder per plugin in `plugins/`, each listed in `.claude-plugin/marketplace.json`.
-- An XO plugin's MCP address is in `plugins/<plugin>/.mcp.json`. The dev and prod plugins share their skills
-  as copies: change both when a skill changes.
+- One folder per plugin in `plugins/`. Claude Code's plugins (`xo`, `xo-dev`) are listed in
+  `.claude-plugin/marketplace.json`; Codex's (`xo`, from `plugins/xo-openai/`) in `.agents/plugins/marketplace.json`.
+- An XO plugin's MCP address is in `plugins/<plugin>/.mcp.json` (Codex: `plugins/xo-openai/mcp.json`, and
+  `openai/mcp.json` for the directory).
+- The plugins share their skills as copies. The `launchpad` skill has three identical copies (`xo`, `xo-dev`,
+  `xo-openai`): change all three. The `agents-hub` skill has two versions: Claude's (`xo` and `xo-dev`, with
+  `connect-hub.mjs`) and Codex's (`xo-openai`, with `hub.mjs`). A change to how the skill works goes into both.
+- Codex's plugin icon is `plugins/xo-openai/assets/logo.svg`, set as `logo` and `composerIcon` in its `plugin.json`.
 - To try local changes: `claude --plugin-dir plugins/<plugin>` (disable the installed copy first:
   `claude plugin disable <plugin>@xo`).
-- Bump `version` in `plugins/<plugin>/.claude-plugin/plugin.json` with every change: Claude Code updates a plugin only
-  when its version changes.
+- Bump `version` in `plugins/<plugin>/.claude-plugin/plugin.json` (Codex: `plugins/xo-openai/plugin.json`) with every
+  change: Claude Code and Codex update a plugin only when its version changes.
