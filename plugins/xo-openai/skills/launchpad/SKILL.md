@@ -14,8 +14,8 @@ The launchpad tools (`list_apps`, `get_app_status`, `get_app_logs`, `list_templa
 the plugin's MCP server, `xo`, which the user signs in to with their XO account. If those tools aren't
 available, the user isn't signed in, or the server is off:
 
-- **Stop and ask the user to sign in**, then to ask again. In Codex: `codex mcp login xo`, or Authenticate next to
-  `xo` in the MCP settings. In Claude Code: run `/mcp` and choose `xo`. In another agent: its MCP settings.
+- **Stop and ask the user to sign in** to the `xo` MCP server with their XO account, from their agent's MCP
+  settings, then to ask again.
 - **Don't work around it.** Don't use other connectors or tools with a similar name, the XO website through a browser
   or computer use, a command-line tool, or files on this computer. They may reach another system or another account.
 
