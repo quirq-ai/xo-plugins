@@ -49,14 +49,6 @@ codex plugin add xo@xo
 
 Sign in with `codex mcp login xo`, or with Authenticate next to `xo` in the Codex app's MCP settings.
 
-### OpenAI plugin directory
-
-The directory takes a ZIP of the plugin folder, with the MCP server's sign-in settings in `mcp.json`. Codex 0.173
-drops a server whose `mcp.json` has those settings (`extensions`), so the folder keeps a URL-only `mcp.json` and the
-directory's version is `openai/mcp.json`. To build the ZIP, copy `plugins/xo-openai/`, replace its `mcp.json` with
-`openai/mcp.json`, and zip the folder's contents with forward-slash paths (Windows: `tar -a -c -f xo.zip *`, not
-PowerShell 5's `Compress-Archive`).
-
 ## XO plugins
 
 Each XO plugin has:

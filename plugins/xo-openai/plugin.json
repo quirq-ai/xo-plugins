@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "xo",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "XO: manage your Launchpad apps (sign in with your XO account) and hand coding tasks to your Agents Hub.",
   "author": { "name": "XO" },
   "repository": "https://github.com/quirq-ai/xo-plugins",
