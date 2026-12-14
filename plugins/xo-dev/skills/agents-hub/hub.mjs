@@ -14,8 +14,10 @@
 //   node hub.mjs delete <id>                             tear down a finished task (its sandbox and history)
 //
 // Task calls print the hub's answer, then `HTTP <status>`. The hub binds the login to this script with PKCE, so
-// only it can collect the token. Files, readable only by this user, in ~/.xo/agents-hub/ for the `xo` plugin and
-// ~/.xo/agents-hub-dev/ for `xo-dev` (so a dev and a prod plugin never share a hub's token):
+// only it can collect the token. Files, readable only by this user, in a folder per agent and plugin (so a dev and a
+// prod plugin never share a hub's token): in Claude Code ~/.claude/xo-agents-hub/ (`xo`) or
+// ~/.claude/xo-agents-hub-dev/ (`xo-dev`), where its earlier script kept them; in other agents ~/.xo/agents-hub/ or
+// ~/.xo/agents-hub-dev/:
 //   hub-url      the hub's address             hub-token    the hub token (sees only the tasks it starts)
 //   hub-pending  the login being approved (its device code and verifier), cleared when it ends
 import { createHash, randomBytes, randomUUID } from "node:crypto";
@@ -34,8 +36,12 @@ const MANIFEST = ["plugin.json", ".codex-plugin/plugin.json", ".claude-plugin/pl
   .find((path) => existsSync(path));
 if (!MANIFEST) throw new Error(`no plugin manifest in ${ROOT}`);
 const PLUGIN = JSON.parse(readFileSync(MANIFEST, "utf8")).name;
-// xo → agents-hub, xo-dev → agents-hub-dev: each plugin's copy of this script finds its own folder.
-const DIR = () => join(homedir(), ".xo", PLUGIN.replace(/^xo/, "agents-hub"));
+// Claude Code sets CLAUDECODE in the shells it runs. It keeps its existing folder, so its users stay connected.
+const CLAUDE = () => Boolean(process.env.CLAUDECODE);
+// Each plugin's copy of this script finds its own folder: xo → xo-agents-hub or agents-hub, xo-dev → …-dev.
+const DIR = () => CLAUDE()
+  ? join(homedir(), ".claude", PLUGIN.replace(/^xo/, "xo-agents-hub"))
+  : join(homedir(), ".xo", PLUGIN.replace(/^xo/, "agents-hub"));
 export const files = () => ({
   url: join(DIR(), "hub-url"), token: join(DIR(), "hub-token"), pending: join(DIR(), "hub-pending"),
 });
@@ -74,7 +80,7 @@ function request(method, url, { body, token, headers = {}, timeout = 30_000 } = 
       timeout,
       headers: {
         // The hub shows this to the owner on its approval page, marked as unverified.
-        "User-Agent": `${PLUGIN} plugin`,
+        "User-Agent": CLAUDE() ? `${PLUGIN} Claude Code plugin` : `${PLUGIN} plugin`,
         ...(data && { "Content-Type": "application/json", "Content-Length": Buffer.byteLength(data) }),
         ...(token && { Authorization: `Bearer ${token}` }),
         ...headers,
