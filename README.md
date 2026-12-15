@@ -39,8 +39,11 @@ Antigravity installs the same plugin, `xo`, straight from this repo:
 agy plugin install https://github.com/quirq-ai/xo-plugins
 ```
 
-Then sign in: in `agy`, run `/mcp`, choose `xo_xo` and Authenticate (or open `/plugin`, expand `xo` and choose Sign
-in). Antigravity keeps the hub's address and token in `~/.xo/agents-hub/`, the same folder as Codex. It needs
+After installing it the first time, sign in, or the XO tools won't work: start `agy`, run `/mcp`, choose `xo_xo`
+and Authenticate, then finish the sign-in in your browser with your XO account. (`/plugin`, expand `xo`, Sign in
+does the same.)
+
+Antigravity keeps the hub's address and token in `~/.xo/agents-hub/`, the same folder as Codex. It needs
 Antigravity CLI 1.5.9 or later.
 
 ## Grok Build
