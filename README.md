@@ -1,7 +1,7 @@
-# XO plugins for Claude Code, Codex, Antigravity and Grok Build
+# XO plugins for Claude Code, Codex, Antigravity and the Grok CLI
 
 A marketplace, `xo`, with XO's plugins. For Codex, see [Codex](#codex); for Antigravity, see
-[Antigravity](#antigravity); for Grok Build (formerly Cursor), see [Grok Build](#grok-build).
+[Antigravity](#antigravity); for the Grok CLI, see [Grok CLI](#grok-cli).
 
 | Plugin | What it's for | Install |
 |---|---|---|
@@ -45,24 +45,13 @@ and Authenticate, then finish the sign-in in your browser with your XO account.
 Antigravity keeps the hub's address and token in `~/.xo/agents-hub/`, the same folder as Codex. It needs
 Antigravity CLI 1.5.9 or later.
 
-## Grok Build
+## Grok CLI
 
-Grok Build (formerly Cursor) installs the same plugin, `xo`, from this repo's catalog, in the app or in the `grok`
-CLI.
-
-### In the Grok Build app
-
-1. Open **Customize**.
-2. Choose **Add Marketplace** → **Import from GitHub**.
-3. Enter `https://github.com/quirq-ai/xo-plugins` and choose **Import**.
-4. Install `xo` from that marketplace.
-5. Sign in with your XO account when Grok Build asks.
-
-### In the `grok` CLI
+The `grok` CLI installs the same plugin, `xo`, from this repo:
 
 ```
 grok plugin marketplace add https://github.com/quirq-ai/xo-plugins
-grok plugin install xo@xo
+grok plugin install xo@xo-plugins --trust
 ```
 
 Then sign in: start `grok`, run `/mcps`, select `xo` and press `i`, and finish the sign-in in your browser with your
@@ -98,12 +87,12 @@ workspace or over SSH.
 ## Development
 
 - One folder per plugin in `plugins/`, for every agent: `xo` (prod) and `xo-dev` (dev, Claude Code only). Claude
-  Code lists them in `.claude-plugin/marketplace.json`, Codex in `.agents/plugins/marketplace.json`, Grok Build in
-  `.cursor-plugin/marketplace.json` (`xo` only).
+  Code lists them in `.claude-plugin/marketplace.json`, Codex in `.agents/plugins/marketplace.json`. The Grok CLI
+  reads Claude Code's catalog, so it lists `xo-dev` too.
 - In a plugin folder, Claude Code reads `.claude-plugin/plugin.json` and `.mcp.json`; Codex reads `plugin.json`,
-  `mcp.json` and `assets/logo.svg`; Grok Build reads `.cursor-plugin/plugin.json` (its own manifest, with the fields
-  its marketplace needs), `mcp.json` and `assets/logo.svg`. Skills in `skills/` are shared, and written for any
-  agent.
+  `mcp.json` and `assets/logo.svg`; the Grok CLI reads Claude Code's files. `.cursor-plugin/` (`marketplace.json` at
+  the root, `plugin.json` in `plugins/xo`) is kept for the Grok marketplace listing. Skills in `skills/` are shared,
+  and written for any agent.
 - Antigravity installs the whole repo as one plugin, `xo`: its manifest (with the fields its Marketplace needs) is
   `.antigravity-plugin/plugin.json` at the root, beside `mcp_config.json`, and points at `plugins/xo/skills` and
   `plugins/xo/assets/logo.svg`. Moving either means changing that manifest. Without a root manifest Antigravity
@@ -112,8 +101,7 @@ workspace or over SSH.
 - `xo` and `xo-dev` have the same skills, as copies: change both. `hub.mjs` picks its token folder by agent
   (`~/.claude/xo-agents-hub/` in Claude Code, `~/.xo/agents-hub/` elsewhere) and by plugin (`-dev` for `xo-dev`).
 - To try local changes: `claude --plugin-dir plugins/<plugin>` (disable the installed copy first:
-  `claude plugin disable <plugin>@xo`). In Grok Build, copy the plugin folder into `~/.cursor/plugins/local/` and
-  run Developer: Reload Window.
+  `claude plugin disable <plugin>@xo`). In the Grok CLI: `grok --plugin-dir plugins/<plugin>`.
 - Bump `version` with every change, in `.claude-plugin/plugin.json` and, for `xo`, in `plugin.json`,
   `.cursor-plugin/plugin.json` and the root `.antigravity-plugin/plugin.json` too, all to the same version: each
   agent updates a plugin only when its version changes. Each agent's own manifest (`.antigravity-plugin/`,
