@@ -50,11 +50,15 @@ Antigravity CLI 1.5.9 or later.
 Grok Build (formerly Cursor) installs the same plugin, `xo`, from this repo's catalog, in the app or in the `grok`
 CLI.
 
-**App:** open **Customize**, choose **Add Marketplace** → **Import from GitHub**, give
-`https://github.com/quirq-ai/xo-plugins` and Import. Then install `xo` from that marketplace, and sign in with your XO
-account when Grok Build asks.
+### In the Grok Build app
 
-**CLI:**
+1. Open **Customize**.
+2. Choose **Add Marketplace** → **Import from GitHub**.
+3. Enter `https://github.com/quirq-ai/xo-plugins` and choose **Import**.
+4. Install `xo` from that marketplace.
+5. Sign in with your XO account when Grok Build asks.
+
+### In the `grok` CLI
 
 ```
 grok plugin marketplace add https://github.com/quirq-ai/xo-plugins
