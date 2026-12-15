@@ -7,11 +7,5 @@
   "skills": ["plugins/xo/skills"],
   "author": { "name": "XO", "url": "https://app.xo.builders" },
   "homepage": "https://app.xo.builders",
-  "repository": "https://github.com/quirq-ai/xo-plugins",
-  "keywords": ["launchpad", "deploy", "hosting", "agents", "background-tasks"],
-  "suggestedPrompts": [
-    "List my Launchpad apps and their status",
-    "Show the latest logs of my app",
-    "Run a task on my Agents Hub"
-  ]
+  "repository": "https://github.com/quirq-ai/xo-plugins"
 }
