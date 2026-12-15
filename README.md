@@ -1,6 +1,6 @@
-# XO plugins for Claude Code and Codex
+# XO plugins for Claude Code, Codex and Antigravity
 
-A marketplace, `xo`, with XO's plugins. For Codex, see [Codex](#codex).
+A marketplace, `xo`, with XO's plugins. For Codex, see [Codex](#codex); for Antigravity, see [Antigravity](#antigravity).
 
 | Plugin | What it's for | Install |
 |---|---|---|
@@ -29,6 +29,18 @@ codex mcp login xo   # Codex won't sign in on its own
 ```
 
 In the Codex app, Authenticate next to `xo` in the MCP settings does the same.
+
+## Antigravity
+
+Antigravity installs the same plugin, `xo`, straight from this repo:
+
+```
+agy plugin install https://github.com/quirq-ai/xo-plugins
+```
+
+Then sign in: in `agy`, run `/mcp`, choose `xo_xo` and Authenticate (or open `/plugin`, expand `xo` and choose Sign
+in). Antigravity keeps the hub's address and token in `~/.xo/agents-hub/`, the same folder as Codex. It needs
+Antigravity CLI 1.5.9 or later.
 
 ## XO plugins
 
@@ -60,9 +72,15 @@ workspace or over SSH.
   Code lists them in `.claude-plugin/marketplace.json`, Codex in `.agents/plugins/marketplace.json`.
 - In a plugin folder, Claude Code reads `.claude-plugin/plugin.json` and `.mcp.json`; Codex reads `plugin.json`,
   `mcp.json` and `assets/logo.svg`. Skills in `skills/` are shared, and written for any agent.
+- Antigravity installs the whole repo as one plugin, `xo`: its manifest (with the fields its Marketplace needs) is
+  `.antigravity-plugin/plugin.json` at the root, beside `mcp_config.json`, and points at `plugins/xo/skills` and
+  `plugins/xo/assets/logo.svg`. Moving either means changing that manifest. Without a root manifest Antigravity
+  would install every plugin in `plugins/`. Keep `.mcp.json`, `mcp.json` and `mcp_config.json` on the same server.
+- Check it for Antigravity with `agy plugin validate --strict .`, and try it with `agy plugin install .`.
 - `xo` and `xo-dev` have the same skills, as copies: change both. `hub.mjs` picks its token folder by agent
   (`~/.claude/xo-agents-hub/` in Claude Code, `~/.xo/agents-hub/` elsewhere) and by plugin (`-dev` for `xo-dev`).
 - To try local changes: `claude --plugin-dir plugins/<plugin>` (disable the installed copy first:
   `claude plugin disable <plugin>@xo`).
-- Bump `version` with every change, in `.claude-plugin/plugin.json` and, for `xo`, in `plugin.json` too: Claude
-  Code and Codex update a plugin only when its version changes.
+- Bump `version` with every change, in `.claude-plugin/plugin.json` and, for `xo`, in `plugin.json` and the root
+  `.antigravity-plugin/plugin.json` too: Claude Code, Codex and Antigravity update a plugin only when its version
+  changes.
