@@ -47,11 +47,25 @@ Antigravity CLI 1.5.9 or later.
 
 ## Grok Build
 
-Grok Build (formerly Cursor) installs the same plugin, `xo`, from this repo's catalog: open **Customize**, choose
-**From GitHub Repository** and give `https://github.com/quirq-ai/xo-plugins`, then install `xo`.
+Grok Build (formerly Cursor) installs the same plugin, `xo`, from this repo's catalog, in the app or in the `grok`
+CLI.
 
-Sign in with your XO account when Grok Build asks, in Customize. The hub's address and token are kept in
-`~/.xo/agents-hub/`, the same folder as Codex and Antigravity.
+**App:** open **Customize**, choose **Add Marketplace** → **Import from GitHub**, give
+`https://github.com/quirq-ai/xo-plugins` and Import. Then install `xo` from that marketplace, and sign in with your XO
+account when Grok Build asks.
+
+**CLI:**
+
+```
+grok plugin marketplace add https://github.com/quirq-ai/xo-plugins
+grok plugin install xo@xo
+```
+
+Then sign in: start `grok`, run `/mcps`, select `xo` and press `i`, and finish the sign-in in your browser with your
+XO account. If `grok` runs on another machine (SSH, a cloud workspace), the browser ends on a `localhost` page that
+doesn't load: copy that page's whole URL and, on the machine where `grok` runs, run `curl "<that URL>"`.
+
+The hub's address and token are kept in `~/.xo/agents-hub/`, the same folder as Codex and Antigravity.
 
 ## XO plugins
 
