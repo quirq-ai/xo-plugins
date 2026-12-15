@@ -36,7 +36,7 @@ Antigravity installs the same plugin, `xo`, straight from its folder in this rep
 repo's URL alone installs every plugin in `plugins/`, `xo-dev` too.
 
 ```
-agy plugin install https://github.com/quirq-ai/xo-plugins/tree/main/plugins/xo
+agy plugin install https://github.com/quirq-ai/xo-plugins/plugins/xo
 ```
 
 Then sign in: in `agy`, run `/mcp`, choose `xo_xo` and Authenticate (or open `/plugin`, expand `xo` and choose Sign
@@ -72,14 +72,16 @@ workspace or over SSH.
 - One folder per plugin in `plugins/`, for every agent: `xo` (prod) and `xo-dev` (dev, Claude Code only). Claude
   Code lists them in `.claude-plugin/marketplace.json`, Codex in `.agents/plugins/marketplace.json`.
 - In a plugin folder, Claude Code reads `.claude-plugin/plugin.json` and `.mcp.json`; Codex reads `plugin.json`,
-  `mcp.json` and `assets/logo.svg`; Antigravity reads `plugin.json` and `mcp.json`, or `mcp_config.json` instead of
-  `mcp.json` while its `enable-agent-plugins-spec` flag is off. Keep `mcp.json` and `mcp_config.json` on the same
-  server. Skills in `skills/` are shared, and written for any agent.
+  `mcp.json` and `assets/logo.svg`; Antigravity reads `.antigravity-plugin/plugin.json` (its own manifest, with the
+  fields its Marketplace needs), `mcp_config.json`, `README.md` and the logo, and ignores `plugin.json` and
+  `mcp.json`. Keep `.mcp.json`, `mcp.json` and `mcp_config.json` on the same server. Skills in `skills/` are shared,
+  and written for any agent.
 - Check a plugin for Antigravity with `agy plugin validate --strict plugins/<plugin>`, and try it with
   `agy plugin install ./plugins/<plugin>`.
 - `xo` and `xo-dev` have the same skills, as copies: change both. `hub.mjs` picks its token folder by agent
   (`~/.claude/xo-agents-hub/` in Claude Code, `~/.xo/agents-hub/` elsewhere) and by plugin (`-dev` for `xo-dev`).
 - To try local changes: `claude --plugin-dir plugins/<plugin>` (disable the installed copy first:
   `claude plugin disable <plugin>@xo`).
-- Bump `version` with every change, in `.claude-plugin/plugin.json` and, for `xo`, in `plugin.json` too: Claude
-  Code, Codex and Antigravity update a plugin only when its version changes.
+- Bump `version` with every change, in `.claude-plugin/plugin.json` and, for `xo`, in `plugin.json` and
+  `.antigravity-plugin/plugin.json` too: Claude Code, Codex and Antigravity update a plugin only when its version
+  changes.
