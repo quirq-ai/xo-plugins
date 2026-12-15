@@ -1,0 +1,16 @@
+{
+  "name": "xo",
+  "owner": {
+    "name": "XO"
+  },
+  "metadata": {
+    "description": "XO's plugins: manage your Launchpad apps and hand coding tasks to your Agents Hub."
+  },
+  "plugins": [
+    {
+      "name": "xo",
+      "source": "plugins/xo",
+      "description": "Create, deploy and look after your XO Launchpad apps from chat, and hand coding tasks to your own Agents Hub to run in the background."
+    }
+  ]
+}

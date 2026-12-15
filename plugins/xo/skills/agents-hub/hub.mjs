@@ -32,7 +32,8 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 // install keeps a different manifest; all of them have the same name.
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const MANIFEST = [
-  "plugin.json", ".antigravity-plugin/plugin.json", ".codex-plugin/plugin.json", ".claude-plugin/plugin.json",
+  "plugin.json", ".antigravity-plugin/plugin.json", ".cursor-plugin/plugin.json", ".codex-plugin/plugin.json",
+  ".claude-plugin/plugin.json",
 ]
   .map((path) => join(ROOT, path))
   .find((path) => existsSync(path));
