@@ -31,7 +31,9 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 // The plugin's name, from its manifest two folders up (skills/agents-hub/ → the plugin's root). Each agent's
 // install keeps a different manifest; all of them have the same name.
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
-const MANIFEST = ["plugin.json", ".codex-plugin/plugin.json", ".claude-plugin/plugin.json"]
+const MANIFEST = [
+  "plugin.json", ".antigravity-plugin/plugin.json", ".codex-plugin/plugin.json", ".claude-plugin/plugin.json",
+]
   .map((path) => join(ROOT, path))
   .find((path) => existsSync(path));
 if (!MANIFEST) throw new Error(`no plugin manifest in ${ROOT}`);
