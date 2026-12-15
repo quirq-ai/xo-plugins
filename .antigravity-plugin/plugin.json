@@ -2,7 +2,7 @@
   "name": "xo",
   "displayName": "XO",
   "description": "Create, deploy and look after your XO Launchpad apps from chat, and hand coding tasks to your own Agents Hub to run in the background.",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "logo": "plugins/xo/assets/logo.svg",
   "skills": ["plugins/xo/skills"],
   "author": { "name": "XO", "url": "https://app.xo.builders" },

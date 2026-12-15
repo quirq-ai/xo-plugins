@@ -1,0 +1,12 @@
+{
+  "name": "xo",
+  "displayName": "XO",
+  "description": "Create, deploy and look after your XO Launchpad apps from chat, and hand coding tasks to your own Agents Hub to run in the background.",
+  "version": "0.3.2",
+  "author": { "name": "XO" },
+  "homepage": "https://app.xo.builders",
+  "repository": "https://github.com/quirq-ai/xo-plugins",
+  "logo": "assets/logo.svg",
+  "skills": "./skills/",
+  "mcpServers": "./mcp.json"
+}
